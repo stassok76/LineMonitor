@@ -10,7 +10,7 @@ namespace LineMonitor.APP;
 
 public partial class MainForm : Form
 {
-    private readonly ModbusTcpMaster _master;
+    private readonly ModbusMaster _master;
     private readonly PlcService _plc;
     private readonly PollingService _polling;
     private readonly AlarmService _alarm;
@@ -19,6 +19,9 @@ public partial class MainForm : Form
     private readonly HistoryRecorder _recorder;
     private readonly ScottPlot.Plottables.DataLogger _tempLogger;
     private readonly HistoryRepository _historyRepo;
+    private readonly RecipeRepository _recipeRepo;
+    private readonly ProductionRepository _productionRepo;
+    private readonly ProductionService _production;
 
     public MainForm(AppSettings settings)
     {
@@ -31,12 +34,11 @@ public partial class MainForm : Form
 
         _alarmRepo = new AlarmRepository(_db);
 
+        _recipeRepo = new RecipeRepository(_db);
+        _productionRepo = new ProductionRepository(_db);
 
-        _master = new ModbusTcpMaster(settings.Plc.Host, settings.Plc.Port)
-        {
-            UnitId = settings.Plc.UnitId,
-            TimeoutMs = settings.Plc.TimeoutMs
-        };
+        _master = CreateMaster(settings.Plc);
+
         _plc = new PlcService(_master);
         _polling = new PollingService(_plc)
         {
@@ -56,6 +58,23 @@ public partial class MainForm : Form
         {
             Interval = TimeSpan.FromSeconds(settings.HistoryIntervalSeconds)
         };
+
+        _production = new ProductionService(_polling, _productionRepo, _recipeRepo);
+        _production.RecordCreated += OnProductionRecordCreated;
+    }
+
+    private static ModbusMaster CreateMaster(PlcSettings s)
+    {
+        ModbusMaster master = s.Mode.ToUpperInvariant() switch
+        {
+            "TCP" => new ModbusTcpMaster(s.Host, s.Port),
+            "SIM" => new SimulatedModbusMaster(),
+            _ => new ModbusRtuMaster(s.PortName, s.BaudRate)
+        };
+
+        master.UnitId = s.UnitId;
+        master.TimeoutMs = s.TimeoutMs;
+        return master;
     }
 
     protected override void OnLoad(EventArgs e)
@@ -64,6 +83,7 @@ public partial class MainForm : Form
         foreach (AlarmEvent a in _alarmRepo.GetRecent(100))
             lvAlarms.Items.Add(CreateAlarmItem(a));
 
+        ShowProductionStats(_production.GetTodayStats());
         _polling.Start();
     }
 
@@ -81,18 +101,47 @@ public partial class MainForm : Form
 
     private void ShowStatus(LineStatus s)
     {
-        lblRunning.Text = s.Running ? "ÔËĞĞÖĞ" : "ÒÑÍ£Ö¹";
-        lblRunning.ForeColor = s.Running ? Color.Green : Color.Gray;
+        // è®¾å¤‡çŠ¶æ€ï¼šé¢œè‰²å’Œä¸‰è‰²ç¯ä¸€è‡´
+        (lblRunning.Text, lblRunning.ForeColor) = s.State switch
+        {
+            DeviceState.Idle => ("å¾…æœº", Color.Goldenrod),
+            DeviceState.Running => ("è¿è¡Œä¸­", Color.Green),
+            DeviceState.Alarm => ("æŠ¥è­¦", Color.Red),
+            DeviceState.EStop => ("æ€¥åœï¼", Color.Red),
+            _ => ("æœªçŸ¥", Color.Gray)
+        };
 
-        lblAlarm.Text = s.Alarm ? "³¬ÎÂ±¨¾¯£¡" : "Õı³£";
-        lblAlarm.ForeColor = s.Alarm ? Color.Red : Color.Green;
+        // æŠ¥è­¦ï¼šå…·ä½“æ˜¯å“ªå‡ ç§
+        string alarms = AlarmService.Describe(s.Alarms);
+        lblAlarm.Text = alarms == "" ? "æ­£å¸¸" : alarms;
+        lblAlarm.ForeColor = alarms == "" ? Color.Green : Color.Red;
 
-        lblTemperature.Text = $"{s.Temperature:F1} ¡æ";
-        lblCount.Text = s.Count.ToString();
+        // æµ‹é‡å€¼
+        lblTemperature.Text = $"{s.Temperature:F1} â„ƒ";
+        lblVoltage.Text = $"{s.Voltage:F3} V";
+        lblResistance.Text = $"{s.Resistance:F1} mÎ©";
+
+        // åˆ¤å®š
+        lblResult.Text = s.IsNg ? "NG" : "OK";
+        lblResult.ForeColor = s.IsNg ? Color.Red : Color.Green;
+
+        // å…¶ä»–
+        lblHeartbeat.Text = s.Heartbeat.ToString();
         lblTime.Text = s.Time.ToString("HH:mm:ss");
         lblError.Text = "";
 
         UpdateChart(s);
+    }
+
+    private void OnProductionRecordCreated(ProductionRecord record, ProductionStats stats)
+    {
+        if (IsDisposed) return;
+        BeginInvoke(() => ShowProductionStats(stats));
+    }
+
+    private void ShowProductionStats(ProductionStats stats)
+    {
+        lblCount.Text = $"ä»Šæ—¥ï¼š{stats.Total}ï¼ˆOK {stats.OkCount} / NG {stats.NgCount}ï¼Œè‰¯ç‡ {stats.YieldRate:F1}%ï¼‰";
     }
 
     private void UpdateChart(LineStatus s)
@@ -106,10 +155,12 @@ public partial class MainForm : Form
 
     private void OnConnectionChanged(bool connected)
     {
+        if (connected) _ = DownloadActiveRecipeAsync();
+
         if (IsDisposed) return;
         BeginInvoke(() =>
         {
-            lblConnection.Text = connected ? "¡ñ ÒÑÁ¬½Ó" : "¡ñ Î´Á¬½Ó";
+            lblConnection.Text = connected ? "â— å·²è¿æ¥" : "â— æœªè¿æ¥";
             lblConnection.ForeColor = connected ? Color.Green : Color.Red;
         });
     }
@@ -122,7 +173,7 @@ public partial class MainForm : Form
 
     private async void btnStart_Click(object sender, EventArgs e)
     {
-        Log.Information("ÓÃ»§²Ù×÷£ºÆô¶¯²úÏß");
+        Log.Information("ç”¨æˆ·æ“ä½œï¼šå¯åŠ¨äº§çº¿");
         btnStart.Enabled = false;
         try
         {
@@ -130,8 +181,8 @@ public partial class MainForm : Form
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Æô¶¯ÃüÁî·¢ËÍÊ§°Ü");
-            MessageBox.Show($"Æô¶¯Ê§°Ü£º{ex.Message}");
+            Log.Error(ex, "å¯åŠ¨å‘½ä»¤å‘é€å¤±è´¥");
+            MessageBox.Show($"å¯åŠ¨å¤±è´¥ï¼š{ex.Message}");
         }
         finally
         {
@@ -148,7 +199,7 @@ public partial class MainForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Í£Ö¹Ê§°Ü£º{ex.Message}");
+            MessageBox.Show($"åœæ­¢å¤±è´¥ï¼š{ex.Message}");
         }
         finally
         {
@@ -166,20 +217,20 @@ public partial class MainForm : Form
     {
         var item = new ListViewItem(a.Time.ToString("yyyy-MM-dd HH:mm:ss"));
         item.SubItems.Add(a.Message);
-        item.SubItems.Add($"{a.Temperature:F1} ¡æ");
+        item.SubItems.Add($"{a.Temperature:F1} â„ƒ");
         item.ForeColor = a.IsActive ? Color.Red : Color.Green;
         return item;
     }
 
     private void InitChart()
     {
-        plotTemp.Plot.Font.Set("Microsoft YaHei");   // Î¢ÈíÑÅºÚ£¬Windows ×Ô´ø            // ×Ô¶¯Ñ¡×ÖÌå£¬ÈÃÖĞÎÄÄÜÕı³£ÏÔÊ¾
-        plotTemp.Plot.Title("ÊµÊ±ÎÂ¶È");
-        plotTemp.Plot.YLabel("ÎÂ¶È (¡æ)");
-        plotTemp.Plot.Axes.DateTimeTicksBottom();    // ºáÖáÏÔÊ¾³ÉÊ±¼ä
+        plotTemp.Plot.Font.Set("Microsoft YaHei");   // å¾®è½¯é›…é»‘ï¼ŒWindows è‡ªå¸¦            // è‡ªåŠ¨é€‰å­—ä½“ï¼Œè®©ä¸­æ–‡èƒ½æ­£å¸¸æ˜¾ç¤º
+        plotTemp.Plot.Title("å®æ—¶æ¸©åº¦");
+        plotTemp.Plot.YLabel("æ¸©åº¦ (â„ƒ)");
+        plotTemp.Plot.Axes.DateTimeTicksBottom();    // æ¨ªè½´æ˜¾ç¤ºæˆæ—¶é—´
 
-        _tempLogger.ManageAxisLimits = false;        // ×ø±ê·¶Î§ÓÉÎÒÃÇ×Ô¼º¿ØÖÆ
-        plotTemp.Plot.Axes.SetLimitsY(0, 100);       // ×İÖá¹Ì¶¨ 0~100¡æ
+        _tempLogger.ManageAxisLimits = false;        // åæ ‡èŒƒå›´ç”±æˆ‘ä»¬è‡ªå·±æ§åˆ¶
+        plotTemp.Plot.Axes.SetLimitsY(0, 100);       // çºµè½´å›ºå®š 0~100â„ƒ
 
         var alarmLine = plotTemp.Plot.Add.HorizontalLine(80);
         alarmLine.Color = ScottPlot.Colors.Red;
@@ -190,5 +241,49 @@ public partial class MainForm : Form
     {
         var form = new HistoryForm(_historyRepo);
         form.Show();
+    }
+
+    private void btnProduction_Click(object sender, EventArgs e)
+    {
+        var form = new ProductionForm(_productionRepo);
+        form.Show();
+    }
+
+    private async void btnReset_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            await _plc.ResetAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("å¤ä½å¤±è´¥ï¼š" + ex.Message);
+        }
+    }
+
+    private void btnRecipe_Click_Click(object sender, EventArgs e)
+    {
+        using var form = new RecipeForm(_recipeRepo, _plc);
+        form.ShowDialog(this);
+    }
+
+    private async Task DownloadActiveRecipeAsync()
+    {
+        Recipe? r = _recipeRepo.GetActive();
+        if (r == null)
+        {
+            Log.Warning("æ²¡æœ‰å½“å‰é…æ–¹ï¼Œè·³è¿‡è‡ªåŠ¨ä¸‹å‘");
+            return;
+        }
+
+        try
+        {
+            await _plc.WriteRecipeAsync(r);
+            Log.Information("å·²è‡ªåŠ¨ä¸‹å‘é…æ–¹ {Name}", r.Name);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "è‡ªåŠ¨ä¸‹å‘é…æ–¹å¤±è´¥");
+        }
     }
 }

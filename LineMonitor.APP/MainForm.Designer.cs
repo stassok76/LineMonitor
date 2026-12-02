@@ -43,6 +43,13 @@
             columnHeader3 = new ColumnHeader();
             plotTemp = new ScottPlot.WinForms.FormsPlot();
             btnHistory = new Button();
+            btnReset = new Button();
+            lblVoltage = new Label();
+            lblResistance = new Label();
+            lblResult = new Label();
+            lblHeartbeat = new Label();
+            btnRecipe_Click = new Button();
+            btnProduction = new Button();
             SuspendLayout();
             // 
             // lblConnection
@@ -172,11 +179,84 @@
             btnHistory.UseVisualStyleBackColor = true;
             btnHistory.Click += btnHistory_Click;
             // 
+            // btnReset
+            // 
+            btnReset.Location = new Point(797, 23);
+            btnReset.Name = "btnReset";
+            btnReset.Size = new Size(150, 46);
+            btnReset.TabIndex = 12;
+            btnReset.Text = "复位";
+            btnReset.UseVisualStyleBackColor = true;
+            btnReset.Click += btnReset_Click;
+            // 
+            // lblVoltage
+            // 
+            lblVoltage.AutoSize = true;
+            lblVoltage.Location = new Point(22, 396);
+            lblVoltage.Name = "lblVoltage";
+            lblVoltage.Size = new Size(62, 31);
+            lblVoltage.TabIndex = 13;
+            lblVoltage.Text = "电压";
+            // 
+            // lblResistance
+            // 
+            lblResistance.AutoSize = true;
+            lblResistance.Location = new Point(22, 462);
+            lblResistance.Name = "lblResistance";
+            lblResistance.Size = new Size(62, 31);
+            lblResistance.TabIndex = 14;
+            lblResistance.Text = "内阻";
+            // 
+            // lblResult
+            // 
+            lblResult.AutoSize = true;
+            lblResult.Location = new Point(22, 528);
+            lblResult.Name = "lblResult";
+            lblResult.Size = new Size(152, 31);
+            lblResult.TabIndex = 15;
+            lblResult.Text = "判定 OK/NG";
+            // 
+            // lblHeartbeat
+            // 
+            lblHeartbeat.AutoSize = true;
+            lblHeartbeat.Location = new Point(22, 592);
+            lblHeartbeat.Name = "lblHeartbeat";
+            lblHeartbeat.Size = new Size(62, 31);
+            lblHeartbeat.TabIndex = 16;
+            lblHeartbeat.Text = "心跳";
+            // 
+            // btnRecipe_Click
+            // 
+            btnRecipe_Click.Location = new Point(323, 459);
+            btnRecipe_Click.Name = "btnRecipe_Click";
+            btnRecipe_Click.Size = new Size(150, 46);
+            btnRecipe_Click.TabIndex = 17;
+            btnRecipe_Click.Text = "配方管理";
+            btnRecipe_Click.UseVisualStyleBackColor = true;
+            btnRecipe_Click.Click += btnRecipe_Click_Click;
+            // 
+            // btnProduction
+            // 
+            btnProduction.Location = new Point(930, 178);
+            btnProduction.Name = "btnProduction";
+            btnProduction.Size = new Size(150, 46);
+            btnProduction.TabIndex = 18;
+            btnProduction.Text = "生产记录";
+            btnProduction.UseVisualStyleBackColor = true;
+            btnProduction.Click += btnProduction_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(14F, 31F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1174, 729);
+            Controls.Add(btnProduction);
+            Controls.Add(btnRecipe_Click);
+            Controls.Add(lblHeartbeat);
+            Controls.Add(lblResult);
+            Controls.Add(lblResistance);
+            Controls.Add(lblVoltage);
+            Controls.Add(btnReset);
             Controls.Add(btnHistory);
             Controls.Add(plotTemp);
             Controls.Add(lvAlarms);
@@ -212,5 +292,12 @@
         private ColumnHeader columnHeader3;
         private ScottPlot.WinForms.FormsPlot plotTemp;
         private Button btnHistory;
+        private Button btnReset;
+        private Label lblVoltage;
+        private Label lblResistance;
+        private Label lblResult;
+        private Label lblHeartbeat;
+        private Button btnRecipe_Click;
+        private Button btnProduction;
     }
 }

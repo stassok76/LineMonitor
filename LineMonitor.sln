@@ -13,6 +13,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LineMonitor.TcpTool", "Line
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LineMonitor.Modbus", "LineMonitor.Modbus\LineMonitor.Modbus.csproj", "{7C524399-66F4-4FF2-8AAC-93F0AD48A55C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LineMonitor.Tests", "LineMonitor.Tests\LineMonitor.Tests.csproj", "{86482960-05CB-4B65-9FB7-44BC79145A2D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{7C524399-66F4-4FF2-8AAC-93F0AD48A55C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7C524399-66F4-4FF2-8AAC-93F0AD48A55C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7C524399-66F4-4FF2-8AAC-93F0AD48A55C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
