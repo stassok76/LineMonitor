@@ -1,11 +1,14 @@
 ﻿using LineMonitor.APP.Data;
 using LineMonitor.APP.Models;
+using LineMonitor.APP.Services;
+using Serilog;
 
 namespace LineMonitor.APP;
 
 public partial class HistoryForm : Form
 {
     private readonly HistoryRepository _repo;
+    private List<LineStatus> _lastData = new();
 
     public HistoryForm(HistoryRepository repo)
     {
@@ -29,6 +32,7 @@ public partial class HistoryForm : Form
         }
 
         List<LineStatus> data = _repo.GetRange(from, to);
+        _lastData = data;
 
         plotHistory.Plot.Clear();
         if (data.Count == 0)
@@ -48,5 +52,33 @@ public partial class HistoryForm : Form
         plotHistory.Refresh();
 
         lblInfo.Text = $"共 {data.Count} 条　最高 {ys.Max():F1} ℃　最低 {ys.Min():F1} ℃";
+    }
+
+    private void btnExport_Click(object sender, EventArgs e)
+    {
+        if (_lastData.Count == 0)
+        {
+            MessageBox.Show("请先查询到数据后再导出", "提示");
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Filter = "CSV 文件 (*.csv)|*.csv",
+            FileName = $"历史温度_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            CsvExportService.ExportHistory(dialog.FileName, _lastData);
+            Log.Information("导出历史数据 CSV：{Path}（{Count} 条）", dialog.FileName, _lastData.Count);
+            MessageBox.Show($"已导出 {_lastData.Count} 条记录到：\n{dialog.FileName}", "导出成功");
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "导出历史数据 CSV 失败");
+            MessageBox.Show($"导出失败：{ex.Message}", "错误");
+        }
     }
 }

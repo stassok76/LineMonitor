@@ -33,6 +33,7 @@
             label2 = new Label();
             dtpTo = new DateTimePicker();
             btnQuery = new Button();
+            btnExport = new Button();
             lblInfo = new Label();
             plotHistory = new ScottPlot.WinForms.FormsPlot();
             SuspendLayout();
@@ -83,6 +84,16 @@
             btnQuery.UseVisualStyleBackColor = true;
             btnQuery.Click += btnQuery_Click;
             // 
+            // btnExport
+            // 
+            btnExport.Location = new Point(985, 92);
+            btnExport.Name = "btnExport";
+            btnExport.Size = new Size(150, 46);
+            btnExport.TabIndex = 7;
+            btnExport.Text = "导出 CSV";
+            btnExport.UseVisualStyleBackColor = true;
+            btnExport.Click += btnExport_Click;
+            // 
             // lblInfo
             // 
             lblInfo.AutoSize = true;
@@ -106,6 +117,7 @@
             ClientSize = new Size(1174, 729);
             Controls.Add(plotHistory);
             Controls.Add(lblInfo);
+            Controls.Add(btnExport);
             Controls.Add(btnQuery);
             Controls.Add(dtpTo);
             Controls.Add(label2);
@@ -124,6 +136,7 @@
         private Label label2;
         private DateTimePicker dtpTo;
         private Button btnQuery;
+        private Button btnExport;
         private Label lblInfo;
         private ScottPlot.WinForms.FormsPlot plotHistory;
     }
