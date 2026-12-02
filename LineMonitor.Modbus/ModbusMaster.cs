@@ -12,28 +12,27 @@ public abstract class ModbusMaster : IDisposable
 
     protected abstract Task<byte[]> SendAsync(byte[] pdu);
 
-    public async Task<ushort[]> ReadHoldingRegistersAsync(ushort start, ushort count)
-    {
-        if (count < 1 || count > 125)
-            throw new ArgumentOutOfRangeException(nameof(count), "一次只能读 1~125 格");
+    // ===================== 读（公开方法） =====================
 
-        byte[] pdu =
-        {
-            0x03,
-            (byte)(start >> 8), (byte)start,
-            (byte)(count >> 8), (byte)count
-        };
-        byte[] resp = await SendAsync(pdu);
+    // 03 读保持寄存器（可读写的 16 位数值，如配方参数）
+    public Task<ushort[]> ReadHoldingRegistersAsync(ushort start, ushort count)
+        => ReadRegistersCoreAsync(0x03, start, count);
 
-        if (resp[1] != count * 2)
-            throw new IOException("回答的数据长度不对");
+    // 04 读输入寄存器（只读的 16 位数值，如电压、温度）
+    public Task<ushort[]> ReadInputRegistersAsync(ushort start, ushort count)
+        => ReadRegistersCoreAsync(0x04, start, count);
 
-        ushort[] values = new ushort[count];
-        for (int i = 0; i < count; i++)
-            values[i] = (ushort)((resp[2 + i * 2] << 8) | resp[3 + i * 2]);
-        return values;
-    }
+    // 01 读线圈（可读写的开关量，如启动、停止命令）
+    public Task<bool[]> ReadCoilsAsync(ushort start, ushort count)
+        => ReadBitsCoreAsync(0x01, start, count);
 
+    // 02 读离散输入（只读的开关量，如急停、光栅状态）
+    public Task<bool[]> ReadDiscreteInputsAsync(ushort start, ushort count)
+        => ReadBitsCoreAsync(0x02, start, count);
+
+    // ===================== 写 =====================
+
+    // 06 写单个保持寄存器
     public async Task WriteSingleRegisterAsync(ushort address, ushort value)
     {
         byte[] pdu =
@@ -45,6 +44,7 @@ public abstract class ModbusMaster : IDisposable
         await SendAsync(pdu);
     }
 
+    // 16 写多个保持寄存器
     public async Task WriteMultipleRegistersAsync(ushort start, ushort[] values)
     {
         if (values.Length < 1 || values.Length > 123)
@@ -65,29 +65,56 @@ public abstract class ModbusMaster : IDisposable
         await SendAsync(pdu);
     }
 
+    // 05 写单个线圈
     public async Task WriteSingleCoilAsync(ushort address, bool value)
     {
         ushort raw = value ? (ushort)0xFF00 : (ushort)0x0000;
         byte[] pdu =
         {
-        0x05,
-        (byte)(address >> 8), (byte)address,
-        (byte)(raw >> 8), (byte)raw
-    };
+            0x05,
+            (byte)(address >> 8), (byte)address,
+            (byte)(raw >> 8), (byte)raw
+        };
         await SendAsync(pdu);
     }
 
-    public async Task<bool[]> ReadCoilsAsync(ushort start, ushort count)
+    // ===================== 内部公共实现 =====================
+
+    // 03 / 04 共用：读 16 位寄存器
+    private async Task<ushort[]> ReadRegistersCoreAsync(byte functionCode, ushort start, ushort count)
     {
-        if (count < 1 || count > 2000)
-            throw new ArgumentOutOfRangeException(nameof(count), "一次只能读 1~2000 个线圈");
+        if (count < 1 || count > 125)
+            throw new ArgumentOutOfRangeException(nameof(count), "一次只能读 1~125 格");
 
         byte[] pdu =
         {
-        0x01,
-        (byte)(start >> 8), (byte)start,
-        (byte)(count >> 8), (byte)count
-    };
+            functionCode,
+            (byte)(start >> 8), (byte)start,
+            (byte)(count >> 8), (byte)count
+        };
+        byte[] resp = await SendAsync(pdu);
+
+        if (resp[1] != count * 2)
+            throw new IOException("回答的数据长度不对");
+
+        ushort[] values = new ushort[count];
+        for (int i = 0; i < count; i++)
+            values[i] = (ushort)((resp[2 + i * 2] << 8) | resp[3 + i * 2]);
+        return values;
+    }
+
+    // 01 / 02 共用：读位（开关量）
+    private async Task<bool[]> ReadBitsCoreAsync(byte functionCode, ushort start, ushort count)
+    {
+        if (count < 1 || count > 2000)
+            throw new ArgumentOutOfRangeException(nameof(count), "一次只能读 1~2000 个");
+
+        byte[] pdu =
+        {
+            functionCode,
+            (byte)(start >> 8), (byte)start,
+            (byte)(count >> 8), (byte)count
+        };
         byte[] resp = await SendAsync(pdu);
 
         int byteCount = (count + 7) / 8;

@@ -23,37 +23,37 @@ internal static class Program
 
         Application.ThreadException += (s, e) =>
         {
-            Log.Error(e.Exception, "½çÃæÏß³ÌÎ´´¦ÀíµÄÒì³£");
-            MessageBox.Show($"³ÌĞò³ö´í£º{e.Exception.Message}\nÏêÏ¸ĞÅÏ¢ÒÑ¼ÇÂ¼µ½ÈÕÖ¾¡£", "´íÎó");
+            Log.Error(e.Exception, "ç•Œé¢çº¿ç¨‹æœªå¤„ç†çš„å¼‚å¸¸");
+            MessageBox.Show($"ç¨‹åºå‡ºé”™ï¼š{e.Exception.Message}\nè¯¦ç»†ä¿¡æ¯å·²è®°å½•åˆ°æ—¥å¿—ã€‚", "é”™è¯¯");
         };
 
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
         {
-            Log.Fatal(e.ExceptionObject as Exception, "Î´´¦ÀíµÄÒì³££¬³ÌĞò¼´½«ÍË³ö");
+            Log.Fatal(e.ExceptionObject as Exception, "æœªå¤„ç†çš„å¼‚å¸¸ï¼Œç¨‹åºå³å°†é€€å‡º");
             Log.CloseAndFlush();
         };
 
         TaskScheduler.UnobservedTaskException += (s, e) =>
         {
-            Log.Error(e.Exception, "ºóÌ¨ÈÎÎñÎ´´¦ÀíµÄÒì³£");
+            Log.Error(e.Exception, "åå°ä»»åŠ¡æœªå¤„ç†çš„å¼‚å¸¸");
             e.SetObserved();
         };
 
         try
         {
-            Log.Information("³ÌĞòÆô¶¯");
+            Log.Information("ç¨‹åºå¯åŠ¨");
 
             AppSettings settings;
             try
             {
                 settings = SettingsLoader.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
-                Log.Information("ÅäÖÃÒÑ¼ÓÔØ£ºPLC {Host}:{Port}£¬ÂÖÑ¯¼ä¸ô {Interval} ms",
-                    settings.Plc.Host, settings.Plc.Port, settings.PollIntervalMs);
+                Log.Information("é…ç½®å·²åŠ è½½ï¼šæ¨¡å¼ {Mode}ï¼Œè½®è¯¢é—´éš” {Interval} ms",
+                    settings.Plc.Mode, settings.PollIntervalMs);
             }
             catch (Exception ex)
             {
-                Log.Fatal(ex, "ÅäÖÃÎÄ¼ş¶ÁÈ¡Ê§°Ü");
-                MessageBox.Show($"ÅäÖÃÎÄ¼ş¶ÁÈ¡Ê§°Ü£º{ex.Message}", "Æô¶¯Ê§°Ü");
+                Log.Fatal(ex, "é…ç½®æ–‡ä»¶è¯»å–å¤±è´¥");
+                MessageBox.Show($"é…ç½®æ–‡ä»¶è¯»å–å¤±è´¥ï¼š{ex.Message}", "å¯åŠ¨å¤±è´¥");
                 return;
             }
 
@@ -61,12 +61,12 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "³ÌĞòÒì³£ÍË³ö");
+            Log.Fatal(ex, "ç¨‹åºå¼‚å¸¸é€€å‡º");
             throw;
         }
         finally
         {
-            Log.Information("³ÌĞòÍË³ö");
+            Log.Information("ç¨‹åºé€€å‡º");
             Log.CloseAndFlush();
         }
     }

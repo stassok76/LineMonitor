@@ -64,13 +64,15 @@ public class ModbusRtuMaster : ModbusMaster
         {
             resp.AddRange(ReadExact(3));
         }
-        else if (fc == 0x03)
+        else if (fc == 0x01 || fc == 0x02 || fc == 0x03 || fc == 0x04)
         {
+            // 读类回复：先读字节数，再按字节数读数据 + 2 字节 CRC
             resp.AddRange(ReadExact(1));
             resp.AddRange(ReadExact(resp[2] + 2));
         }
-        else if (fc == 0x06 || fc==0x10)
+        else if (fc == 0x05 || fc == 0x06 || fc == 0x10)
         {
+            // 写类回复：固定 4 字节 + 2 字节 CRC
             resp.AddRange(ReadExact(6));
         }
         else
