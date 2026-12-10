@@ -3,6 +3,8 @@ using LineMonitor.Core.Services;
 using LineMonitor.Wpf.Commands;
 using System.Collections.ObjectModel;
 using System.Windows;
+using LineMonitor.Core.Config;        
+using LineMonitor.Modbus;
 
 public class MainViewModel : ViewModelBase
 {
@@ -29,6 +31,8 @@ public class MainViewModel : ViewModelBase
 
     private DeviceState _state = DeviceState.Idle;
 
+    private readonly ModbusMaster _master;
+
     public AsyncRelayCommand StartCommand { get; }
     public AsyncRelayCommand StopCommand { get; }
     public AsyncRelayCommand ResetCommand { get; }
@@ -37,10 +41,10 @@ public class MainViewModel : ViewModelBase
 
     public DeviceState State { get => _state; set => SetProperty(ref _state, value); }
 
-    public MainViewModel()
+    public MainViewModel(AppSettings settings)
     {
-        var master = new SimulatedModbusMaster();
-        _plc = new PlcService(master);
+        _master = ModbusMasterFactory.Create(settings.Plc);
+        _plc = new PlcService(_master);
         _polling = new PollingService(_plc);
         _alarm = new AlarmService(_polling);
 

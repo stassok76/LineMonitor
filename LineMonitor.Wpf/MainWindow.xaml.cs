@@ -17,9 +17,9 @@ namespace LineMonitor.Wpf
     
     public partial class MainWindow : Window
     {
-        private readonly MainViewModel _vm = new();
         
-        public MainWindow()
+        
+        public MainWindow(MainViewModel _vm)
         {
             InitializeComponent();
             DataContext = _vm;

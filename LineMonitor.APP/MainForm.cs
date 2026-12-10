@@ -37,7 +37,7 @@ public partial class MainForm : Form
         _recipeRepo = new RecipeRepository(_db);
         _productionRepo = new ProductionRepository(_db);
 
-        _master = CreateMaster(settings.Plc);
+        _master = ModbusMasterFactory.Create(settings.Plc);
 
         _plc = new PlcService(_master);
         _polling = new PollingService(_plc)
@@ -63,19 +63,7 @@ public partial class MainForm : Form
         _production.RecordCreated += OnProductionRecordCreated;
     }
 
-    private static ModbusMaster CreateMaster(PlcSettings s)
-    {
-        ModbusMaster master = s.Mode.ToUpperInvariant() switch
-        {
-            "TCP" => new ModbusTcpMaster(s.Host, s.Port),
-            "SIM" => new SimulatedModbusMaster(),
-            _ => new ModbusRtuMaster(s.PortName, s.BaudRate)
-        };
-
-        master.UnitId = s.UnitId;
-        master.TimeoutMs = s.TimeoutMs;
-        return master;
-    }
+    
 
     protected override void OnLoad(EventArgs e)
     {
