@@ -1,7 +1,7 @@
 using System.Text;
-using LineMonitor.APP.Data;
-using LineMonitor.APP.Models;
-using LineMonitor.APP.Services;
+using LineMonitor.Core.Data;
+using LineMonitor.Core.Models;
+using LineMonitor.Core.Services;
 using Microsoft.Data.Sqlite;
 
 namespace LineMonitor.Tests;

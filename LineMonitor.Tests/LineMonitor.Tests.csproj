@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LineMonitor.Modbus\LineMonitor.Modbus.csproj" />
-    <ProjectReference Include="..\LineMonitor.APP\LineMonitor.APP.csproj" />
+    <ProjectReference Include="..\LineMonitor.Core\LineMonitor.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

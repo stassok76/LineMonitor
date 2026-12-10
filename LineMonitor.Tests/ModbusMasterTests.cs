@@ -1,5 +1,5 @@
-using LineMonitor.APP.Models;
-using LineMonitor.APP.Services;
+using LineMonitor.Core.Models;
+using LineMonitor.Core.Services;
 using LineMonitor.Modbus;
 
 namespace LineMonitor.Tests;

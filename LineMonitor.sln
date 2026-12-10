@@ -11,9 +11,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LineMonitor.SerialTool", "L
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LineMonitor.TcpTool", "LineMonitor.TcpTool\LineMonitor.TcpTool.csproj", "{C4D2548F-95E5-4D26-BE79-70D88FBF008A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LineMonitor.Modbus", "LineMonitor.Modbus\LineMonitor.Modbus.csproj", "{7C524399-66F4-4FF2-8AAC-93F0AD48A55C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LineMonitor.Modbus", "LineMonitor.Modbus\LineMonitor.Modbus.csproj", "{7C524399-66F4-4FF2-8AAC-93F0AD48A55C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LineMonitor.Tests", "LineMonitor.Tests\LineMonitor.Tests.csproj", "{86482960-05CB-4B65-9FB7-44BC79145A2D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LineMonitor.Tests", "LineMonitor.Tests\LineMonitor.Tests.csproj", "{86482960-05CB-4B65-9FB7-44BC79145A2D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LineMonitor.Core", "LineMonitor.Core\LineMonitor.Core.csproj", "{311DDEE3-C5FE-4807-B60C-374291424F27}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LineMonitor.Wpf", "LineMonitor.Wpf\LineMonitor.Wpf.csproj", "{193AFABF-97EA-441E-8893-DF60B98803F1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +49,14 @@ Global
 		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{86482960-05CB-4B65-9FB7-44BC79145A2D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{311DDEE3-C5FE-4807-B60C-374291424F27}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{311DDEE3-C5FE-4807-B60C-374291424F27}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{311DDEE3-C5FE-4807-B60C-374291424F27}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{311DDEE3-C5FE-4807-B60C-374291424F27}.Release|Any CPU.Build.0 = Release|Any CPU
+		{193AFABF-97EA-441E-8893-DF60B98803F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{193AFABF-97EA-441E-8893-DF60B98803F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{193AFABF-97EA-441E-8893-DF60B98803F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{193AFABF-97EA-441E-8893-DF60B98803F1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

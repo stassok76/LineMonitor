@@ -1,4 +1,4 @@
-using LineMonitor.APP.Config;
+using LineMonitor.Core.Config;
 using Serilog;
 
 namespace LineMonitor.APP;

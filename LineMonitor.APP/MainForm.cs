@@ -1,7 +1,7 @@
-using LineMonitor.APP.Config;
-using LineMonitor.APP.Data;
-using LineMonitor.APP.Models;
-using LineMonitor.APP.Services;
+using LineMonitor.Core.Config;
+using LineMonitor.Core.Data;
+using LineMonitor.Core.Models;
+using LineMonitor.Core.Services;
 using LineMonitor.Modbus;
 using Serilog;
 using static System.Runtime.InteropServices.JavaScript.JSType;
